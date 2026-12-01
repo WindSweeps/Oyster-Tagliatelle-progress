@@ -330,7 +330,10 @@ async function refresh() {
   busy = true;
   $("refresh").disabled = true;
   try {
-    const response = await fetch("./api/progress.json", { cache: "no-cache", headers: tag ? { "If-None-Match": tag } : {},
+    // 同一轮询周期共享缓存；下一周期请求新的 Pages 缓存键。
+    const url = new URL("./api/progress.json", document.baseURI);
+    url.searchParams.set("interval", Math.floor(Date.now() / REFRESH_MS));
+    const response = await fetch(url, { cache: "no-cache", headers: tag ? { "If-None-Match": tag } : {},
       signal: AbortSignal.timeout(20000) });
     if (response.status !== 304) {
       if (!response.ok) throw new Error("HTTP " + response.status);
