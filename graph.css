@@ -29,6 +29,7 @@
   margin-inline: auto;
   padding: 1.6rem 1rem;
 }
+.oyster-graph[data-direction="TB"] .og-diagram { padding-inline: 0.125rem; }
 .og-diagram svg {
   display: block;
   max-width: none;

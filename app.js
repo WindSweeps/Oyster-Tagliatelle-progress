@@ -341,7 +341,9 @@ async function refresh() {
         const previousScope = $("trap-scope").value;
         $("trap-scope").replaceChildren(new Option("全部初态", ""), ...data.traps.map(t => new Option(t.name, t.id)));
         if (data.traps.some(t => t.id === previousScope)) $("trap-scope").value = previousScope;
-        $("revision").textContent = "main / " + data.revision.slice(0, 7);
+        const latestRecord = data.events[0];
+        const lastEntry = latestRecord ? "最近入账 " + dateFormat.format(new Date(latestRecord.at)) + " · " : "";
+        $("revision").textContent = lastEntry + "main / " + data.revision.slice(0, 7);
         $("revision").title = "版本提交时间 " + dateFormat.format(new Date(data.updated_at)) + " UTC+8";
         renderView();
         if (activeRecord) {

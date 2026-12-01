@@ -68,8 +68,9 @@ function loadMermaid() {
       mermaid.initialize({
         startOnLoad: false, securityLevel: "strict", theme: "base", layout: "dagre", look: "classic", htmlLabels: false,
         fontFamily: 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif',
-        flowchart: {htmlLabels: false, curve: "basis", nodeSpacing: 38, rankSpacing: 29,
+        flowchart: {htmlLabels: false, curve: "basis", nodeSpacing: 24, rankSpacing: 29,
           minNodeWidth: 84, wrappingWidth: 86, padding: 8, diagramPadding: 13},
+        block: {padding: 14},
         themeVariables: {fontSize: "18px", lineColor: "#82938b"},
       });
       resolve(mermaid);
@@ -80,6 +81,14 @@ function loadMermaid() {
 }
 
 function definition(direction) {
+  if (direction === "grid") {
+    const cells = Object.fromEntries(STAGES.map(([id, label]) => [id, `${id}["${label}<br/>账本记录"]`]));
+    return ["block-beta", "columns 4",
+      [cells.traps, cells.proposals, cells.scouts, cells.requests_l2].join(" "),
+      ["space", cells.teacher_responses, cells.escalations, "space"].join(" "),
+      [cells.models, "space:2", cells.verifications_l2].join(" "),
+      ...LINKS.map(([from, to]) => `${from} --> ${to}`)].join("\n");
+  }
   const lines = STAGES.map(([id, name]) => `${id}["${name}<br/>账本记录"]`);
   const edges = LINKS.map(([from, to], i) => `${from} e${i}@--> ${to}`);
   return [`flowchart ${direction}`, ...lines, ...edges].join("\n");
@@ -196,7 +205,8 @@ export function createProgressGraph(host, {onSelect} = {}) {
   viewport.addEventListener("keydown", activate);
   async function render() {
     if (!host.clientWidth) return;
-    const nextDirection = host.clientWidth < 650 ? "TB" : "LR";
+    const widthRem = host.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const nextDirection = widthRem < 40 ? "TB" : widthRem < 66 ? "grid" : "LR";
     if (direction === nextDirection) {
       controls();
       return;
@@ -218,9 +228,12 @@ export function createProgressGraph(host, {onSelect} = {}) {
     drawing.style.removeProperty("max-width");
     drawing.removeAttribute("width");
     for (const [id] of STAGES) {
-      nodes.set(id, decorateNode(drawing.querySelector(`g.node[id^="${drawingId}-flowchart-${id}-"]`), id));
+      const selector = direction === "grid" ? `g.node[id="${drawingId}-${id}"]`
+        : `g.node[id^="${drawingId}-flowchart-${id}-"]`;
+      nodes.set(id, decorateNode(drawing.querySelector(selector), id));
     }
-    edges = LINKS.map((_, i) => drawing.querySelector(`path.flowchart-link[data-id="e${i}"]`));
+    edges = LINKS.map(([from, to], i) => drawing.querySelector(direction === "grid" ?
+      `path.flowchart-link[id$="-${from}-${to}"]` : `path.flowchart-link[data-id="e${i}"]`));
     const visibleBox = drawing.viewBox.baseVal;
     drawing.style.setProperty("--og-width", `${visibleBox.width / 16}rem`);
     drawing.style.setProperty("--og-height", `${visibleBox.height / 16}rem`);
