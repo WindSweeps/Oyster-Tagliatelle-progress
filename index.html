@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123d35">
+  <title>探索进度 · Oyster Tagliatelle</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./graph.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳至主要内容</a>
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="#overview" aria-label="Oyster Tagliatelle 进度总览"><i class="shell" aria-hidden="true"></i>Oyster Tagliatelle</a>
+    <nav aria-label="页面导航">
+      <a href="#overview" data-view="overview" aria-current="page">进度总览</a>
+      <a href="#candidates" data-view="candidates">候选时序</a>
+      <a href="#events" data-view="events">账本事件</a>
+    </nav>
+    <button id="refresh" class="refresh" type="button" aria-label="立即刷新账本"><span aria-hidden="true">↻</span> 刷新</button>
+  </div></header>
+  <main id="content" tabindex="-1">
+    <div class="page-title">
+      <div><h1 id="view-title">探索进度</h1><p id="caption">镱-174 冷原子时序探索</p></div>
+      <div class="sync"><span id="sync-state" role="status" aria-live="polite">正在读取账本</span><span id="revision" class="mono"></span></div>
+    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <noscript>请启用 JavaScript 以读取账本和操作依赖图。</noscript>
+    <section id="overview" class="view" aria-label="进度总览">
+      <dl class="metrics" aria-label="当前账本计数">
+        <div><dt>时序提案</dt><dd id="count-proposals">—</dd></div>
+        <div><dt>已完成 CPU 初筛</dt><dd id="count-scouts">—</dd></div>
+        <div class="pending-metric"><dt>等待 GPU 验证</dt><dd id="count-pending">—</dd></div>
+        <div><dt>已完成双种子验证</dt><dd id="count-verified">—</dd></div>
+      </dl>
+      <div class="progress-area">
+        <div class="section-line"><h2>验证流程</h2><div class="map-controls"><label class="scope-label">初态范围<select id="trap-scope"><option value="">全部初态</option></select></label><details id="layout-menu"><summary>面板布局</summary>
+          <div class="layout-options" id="layout-options" role="group" aria-label="调整面板布局">
+            <button type="button" data-layout="left">依赖图在左</button><button type="button" data-layout="right">依赖图在右</button>
+            <button type="button" data-layout="top">依赖图在上</button><button type="button" data-layout="bottom">依赖图在下</button>
+            <button type="button" data-layout="tabs">合并为选项卡</button><button type="button" data-layout="reset">恢复默认布局</button>
+          </div></details></div></div>
+        <div id="dock-tabs" class="dock-tabs" hidden><button type="button" data-tab="map">依赖图</button><button type="button" data-tab="inspector">阶段详情</button></div>
+        <div id="dock" class="dock" data-mode="left">
+          <section id="map-panel" class="pane map-pane" data-panel="map">
+            <div class="pane-head" draggable="true"><span class="grip" aria-hidden="true">⠿</span><h3>依赖图</h3></div>
+            <div id="graph" aria-label="探索阶段依赖图"></div>
+          </section>
+          <div id="divider" class="divider" role="separator" aria-label="调整面板大小" aria-controls="map-panel inspector-panel" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="80" tabindex="0"></div>
+          <section id="inspector-panel" class="pane inspector-pane" data-panel="inspector">
+            <div class="pane-head" draggable="true"><span class="grip" aria-hidden="true">⠿</span><h3>阶段详情</h3></div>
+            <div id="inspector" aria-live="polite"><p class="empty">正在读取阶段记录…</p></div>
+          </section>
+        </div>
+      </div>
+      <section class="recent"><div class="section-line"><h2>最近账本事件</h2><a class="action-link" href="#events">全部事件</a></div><div id="recent-events"></div></section>
+    </section>
+    <section id="candidates" class="view" aria-label="候选时序" hidden>
+      <div class="filters"><label>搜索候选<input id="candidate-search" type="search" placeholder="候选 ID、初态或阶段名称"></label>
+        <label>验证状态<select id="candidate-filter"><option value="all">全部状态</option><option value="proposed">等待初筛</option><option value="screened_out">初筛未通过</option><option value="awaiting_l2">等待 GPU 验证</option><option value="verified">已完成 L2 验证</option></select></label>
+      </div><p id="candidate-total" class="result-note"></p><div id="candidate-list"></div>
+    </section>
+    <section id="events" class="view" aria-label="账本事件" hidden>
+      <section class="replay" aria-label="按提交回放账本">
+        <div class="row-top"><h2>提交回放</h2><button type="button" class="more" id="play">播放历史</button></div>
+        <label for="history-position" id="history-label">最近一次入账</label>
+        <input id="history-position" type="range" min="0" max="0" value="0" step="1">
+        <p id="history-counts" class="result-note"></p>
+      </section>
+      <div class="filters"><label>搜索记录<input id="event-search" type="search" placeholder="事件、初态、ID 或提交版本"></label><label>事件类型<select id="event-filter"><option value="all">全部类型</option></select></label></div>
+      <p id="event-total" class="result-note"></p><div id="event-list"></div><button type="button" class="more" id="event-more" hidden>显示更多事件</button>
+    </section>
+    <footer><span>Oyster Tagliatelle</span><span>时间显示为香港时间 · UTC+8</span></footer>
+  </main>
+  <dialog id="record-dialog" aria-labelledby="record-title"><div class="dialog-head"><h2 id="record-title">候选记录</h2><button id="close-dialog" type="button" aria-label="关闭记录">关闭</button></div><div id="record-body"></div></dialog>
+</body>
+</html>
